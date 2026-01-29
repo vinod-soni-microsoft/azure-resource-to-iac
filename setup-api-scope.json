@@ -1,0 +1,17 @@
+{
+  "identifierUris": ["api://8147638d-60a2-40a9-8f3a-b5cd7fdcb003"],
+  "api": {
+    "oauth2PermissionScopes": [
+      {
+        "adminConsentDescription": "Allow the application to access bicep-generator-api on behalf of the signed-in user.",
+        "adminConsentDisplayName": "Access bicep-generator-api",
+        "id": "55f378e0-000e-480f-b151-3e3ca429b6d0",
+        "isEnabled": true,
+        "type": "User",
+        "userConsentDescription": "Allow the application to access bicep-generator-api on your behalf.",
+        "userConsentDisplayName": "Access bicep-generator-api",
+        "value": "user_impersonation"
+      }
+    ]
+  }
+}

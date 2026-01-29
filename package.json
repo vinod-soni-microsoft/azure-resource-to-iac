@@ -1,0 +1,38 @@
+{
+  "name": "azure-bicep-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade tool to reverse-engineer Azure resources into modular Bicep code",
+  "workspaces": [
+    "web",
+    "api"
+  ],
+  "scripts": {
+    "setup": "pwsh -File setup.ps1",
+    "verify": "pwsh -File verify.ps1",
+    "health": "pwsh -File healthcheck.ps1",
+    "dev": "concurrently \"npm run dev -w web\" \"npm run dev -w api\"",
+    "dev:api": "npm run dev -w api",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w api && npm run build -w web",
+    "build:api": "npm run build -w api",
+    "build:web": "npm run build -w web",
+    "test": "npm run test -w api && npm run test -w web",
+    "test:api": "npm run test -w api",
+    "test:web": "npm run test -w web",
+    "lint": "npm run lint -w api && npm run lint -w web",
+    "lint:api": "npm run lint -w api",
+    "lint:web": "npm run lint -w web",
+    "docker:up": "docker-compose up --build",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "clean": "rm -rf node_modules api/node_modules web/node_modules api/dist web/dist"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
