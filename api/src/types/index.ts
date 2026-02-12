@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+// IaC Format
+export enum IaCFormat {
+  Bicep = 'bicep',
+  Terraform = 'terraform'
+}
+
 // Resource Group
 export const ResourceGroupSummarySchema = z.object({
   id: z.string(),
@@ -32,13 +38,16 @@ export const GenerationRequestSchema = z.object({
   rgName: z.string().min(1),
   resourceIds: z.array(z.string()).optional(),
   includeAllResources: z.boolean().default(false),
+  format: z.nativeEnum(IaCFormat).default(IaCFormat.Bicep),
+  iacType: z.enum(['bicep', 'terraform']).default('bicep'), // Alternative to format for simplicity
   modularize: z.boolean().default(true),
   includeRbac: z.boolean().default(true),
   includePolicy: z.boolean().default(true),
   includeLocks: z.boolean().default(true),
   includeDiagnostics: z.boolean().default(true),
   parameterize: z.boolean().default(true),
-  runGapFixer: z.boolean().default(false)
+  runGapFixer: z.boolean().default(false),
+  runSecurityAssessment: z.boolean().default(false)
 });
 
 export type GenerationRequest = z.infer<typeof GenerationRequestSchema>;
@@ -51,11 +60,23 @@ export interface GenerationDiagnostic {
   details?: string;
 }
 
+// Security Finding
+export interface SecurityFinding {
+  file: string;
+  line: number;
+  severity: 'critical' | 'high' | 'medium' | 'low' | 'info';
+  category: string;
+  issue: string;
+  suggestion: string;
+  cweId?: string;
+}
+
 // Generation Response
 export interface GenerationResponse {
   sessionId: string;
   files: Record<string, string>;
   diagnostics: GenerationDiagnostic[];
+  securityFindings?: SecurityFinding[];
 }
 
 // Module Category

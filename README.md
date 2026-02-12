@@ -1,10 +1,11 @@
-# Azure Bicep Generator
+# Azure Modular IaC Generator
 
-> **Enterprise Infrastructure as Code Platform** - Reverse-engineer your Azure resources into production-ready, modular Bicep code with AI-powered optimization.
+> **Enterprise Infrastructure as Code Platform** - Reverse-engineer your Azure resources into production-ready, modular Bicep or Terraform code with AI-powered optimization.
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Node](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen)
+![IaC](https://img.shields.io/badge/IaC-Bicep%20%7C%20Terraform-blueviolet)
 
 ## 📋 Table of Contents
 
@@ -24,21 +25,24 @@
 
 ## 🎯 Overview
 
-**Azure Bicep Generator** is a professional web application that automatically converts your existing Azure resources into clean, modular Bicep Infrastructure as Code (IaC). It eliminates the manual effort of writing Bicep code by scanning your Azure subscriptions, exporting ARM templates, and generating production-ready Bicep modules with complete governance configurations.
+**Azure Modular IaC Generator** is a professional web application that automatically converts your existing Azure resources into clean, modular Infrastructure as Code (IaC) in your preferred format - **Bicep** or **Terraform**. It eliminates the manual effort of writing IaC from scratch by scanning your Azure subscriptions, exporting ARM templates, and generating production-ready modules with complete governance configurations.
 
 ### What Problem Does It Solve?
 
-- **Manual IaC Creation**: Writing Bicep code from scratch for existing resources is time-consuming and error-prone
+- **Manual IaC Creation**: Writing Bicep or Terraform code from scratch for existing resources is time-consuming and error-prone
+- **Multi-Format Support**: Teams using different IaC tools can now generate code in their preferred format
 - **Governance Gaps**: Manually documenting RBAC, policies, locks, and diagnostics is tedious
 - **Code Quality**: Generated ARM templates often contain unnecessary properties and poor structure
-- **Learning Curve**: New teams struggle to understand proper Bicep patterns and best practices
+- **Learning Curve**: New teams struggle to understand proper IaC patterns and best practices
 
 ### What You Get
 
-✅ **Modular Bicep Code** - Separate files for each resource type, easy to maintain
+✅ **Dual IaC Support** - Generate either Bicep or Terraform code based on your preference  
+✅ **Terraform Import Files** - Automatically generate import blocks and scripts for managing existing resources  
+✅ **Modular Structure** - Separate files for each resource type, easy to maintain  
 ✅ **Complete Governance** - RBAC assignments, Azure Policies, resource locks included  
-✅ **AI Optimization** - Azure OpenAI automatically cleans and improves generated code
-✅ **Production Ready** - Proper parameterization, naming conventions, and best practices
+✅ **AI Optimization** - Azure OpenAI automatically cleans and improves generated code  
+✅ **Production Ready** - Proper parameterization, naming conventions, and best practices  
 ✅ **Instant Download** - ZIP package with all modules, parameters, and deployment scripts
 
 ---
@@ -53,10 +57,12 @@
    - Select specific resources or export entire resource groups
 
 2. **Intelligent Code Generation**
+   - **Dual IaC Support**: Choose between Bicep or Terraform output format
    - Export ARM templates from Azure Resource Manager
-   - Decompile ARM JSON to Bicep using official Azure CLI tools
+   - Convert to Bicep (using Azure CLI) or Terraform (using custom converter)
+   - **Terraform Import Generation**: Automatically create import blocks and scripts to manage existing Azure resources
    - Split monolithic files into modular, maintainable components
-   - Auto-generate parameters with proper descriptions and constraints
+   - Auto-generate parameters/variables with proper descriptions and constraints
 
 3. **Governance Integration**
    - **RBAC**: Captures role assignments at all scope levels (subscription, resource group, resource)
@@ -66,6 +72,7 @@
 
 4. **AI-Powered Gap Fixer** ⚡
    - Uses **Azure OpenAI GPT-4o** to analyze generated code
+   - Supports both Bicep and Terraform optimization
    - Removes read-only properties (id, provisioningState, etc.)
    - Parameterizes hard-coded values automatically
    - Converts secrets to secure parameters with Key Vault references
@@ -74,6 +81,7 @@
 
 5. **Professional UI**
    - Modern, enterprise-grade React interface
+   - IaC format selector (Bicep/Terraform)
    - Real-time code preview with syntax highlighting
    - Responsive design for desktop and mobile
    - Smooth animations and professional styling
@@ -90,6 +98,7 @@ The solution follows a modern **full-stack monorepo architecture** with clear se
 │  ┌───────────────────────────────────────────────────────┐  │
 │  │         React Frontend (Port 5173)                     │  │
 │  │  - MSAL Authentication                                 │  │
+│  │  - IaC Type Selection (Bicep/Terraform)               │  │
 │  │  - Chakra UI Components                                │  │
 │  │  - Zustand State Management                            │  │
 │  └────────────────┬──────────────────────────────────────┘  │
@@ -117,9 +126,10 @@ The solution follows a modern **full-stack monorepo architecture** with clear se
                     │
                     ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                  Azure CLI / Bicep CLI                       │
+│          Azure CLI / Bicep CLI / Terraform Converter         │
 │  - ARM Template Export                                       │
-│  - Bicep Decompilation                                       │
+│  - Bicep Decompilation (Azure CLI)                           │
+│  - Terraform Conversion (Custom)                             │
 │  - Module Generation                                         │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -493,43 +503,53 @@ You'll see the professional landing page with feature cards.
 
 #### 5️⃣ **Configure Generation Options**
 
-In the **"Generation Configuration"** section, toggle the options:
+In the **"Generation Configuration"** section:
+
+**Select IaC Format:**
+- **Bicep**: Native Azure IaC language
+- **Terraform**: Multi-cloud IaC tool
+
+Toggle the options:
 
 | Option | Description | Recommended |
 |--------|-------------|-------------|
+| **IaC Type** | Choose Bicep or Terraform | Your preference |
 | **Modularize** | Split code into separate modules per resource type | ✅ Yes |
 | **Include RBAC** | Export role assignments | ✅ Yes |
 | **Include Policy** | Export policy assignments | ✅ Yes |
 | **Include Locks** | Export resource locks | ✅ Yes |
 | **Include Diagnostics** | Export diagnostic settings | ✅ Yes |
-| **Parameterize** | Create parameters file with values | ✅ Yes |
+| **Parameterize** | Create parameters/variables file with values | ✅ Yes |
 | **AI Gap-Fixer** ⚡ | Use Azure OpenAI to optimize code | ⚠️ Optional |
 
 **Note about AI Gap-Fixer:**
 - Requires Azure OpenAI configuration
 - Takes longer to generate (adds 10-30 seconds)
-- Significantly improves code quality
+- Significantly improves code quality for both Bicep and Terraform
 - Uses Azure CLI authentication
 
-#### 6️⃣ **Generate Bicep Code**
+#### 6️⃣ **Generate IaC Code**
 
-1. Click the **"Generate Modular Bicep"** button
-2. Wait for the generation to complete (typically 5-15 seconds)
-3. Watch the real-time progress in the diagnostics panel
-4. Preview the generated code in the tabs below
+1. Select your preferred IaC format (Bicep or Terraform)
+2. Click the **"Generate"** button
+3. Wait for the generation to complete (typically 5-15 seconds)
+4. Watch the real-time progress in the diagnostics panel
+5. Preview the generated code in the tabs below
 
 #### 7️⃣ **Review Generated Code**
 
 Switch between tabs to review:
-- **Main Bicep**: The main orchestration file (main.bicep)
+- **Main File**: The main orchestration file (main.bicep or main.tf)
 - **ARM Template**: Original exported ARM template (for reference)
-- **Parameters**: Parameter file with actual values
+- **Parameters/Variables**: Parameter/variable file with actual values
+- **Imports** (Terraform only): Import blocks and scripts for existing resources
 
 **What to Look For:**
 - ✅ No hard-coded values (everything parameterized)
 - ✅ Proper module structure
 - ✅ Clean, readable code
 - ✅ No read-only properties
+- ✅ **Terraform:** Import files generated for managing existing resources
 - ✅ Correct API versions
 
 #### 8️⃣ **Download ZIP Package**
@@ -655,7 +675,92 @@ steps:
 
 ---
 
-## 📁 Project Structure
+## � Terraform Import Feature
+
+When generating Terraform code, the tool automatically creates files to help you **import existing Azure resources** into Terraform state.
+
+### What Gets Generated
+
+1. **`imports.tf`** - Terraform 1.5+ import blocks (recommended)
+2. **`scripts/import.sh`** - Bash script for Linux/Mac
+3. **`scripts/import.ps1`** - PowerShell script for Windows
+
+### Quick Start: Import Existing Resources
+
+#### Method 1: Terraform 1.5+ (Recommended)
+
+```bash
+# 1. Initialize Terraform
+terraform init
+
+# 2. Let Terraform import resources automatically
+terraform plan -generate-config-out=imported.tf
+
+# 3. Apply to complete import
+terraform apply
+
+# 4. Verify resources are in state
+terraform state list
+```
+
+#### Method 2: Legacy Import (Terraform < 1.5)
+
+```bash
+# Linux/Mac
+chmod +x scripts/import.sh
+./scripts/import.sh
+
+# Windows
+.\scripts\import.ps1
+
+# Verify
+terraform state list
+```
+
+### Use Cases
+
+**1. Manage Existing Resources**
+- You have resources deployed manually or via Azure Portal
+- Want to start managing them with Terraform
+- Import brings them under Terraform management
+
+**2. Migrate from ARM/Bicep to Terraform**
+- Generate Terraform code from existing resources
+- Import resources into Terraform state
+- Continue managing with Terraform
+
+**3. Disaster Recovery**
+- Lost Terraform state file but resources still exist
+- Regenerate code and re-import resources
+- Restore state management
+
+### Example Workflow
+
+```bash
+# 1. Generate Terraform from Azure (via UI)
+# Download the generated ZIP file
+
+# 2. Extract and navigate
+unzip terraform-export.zip
+cd terraform-export
+
+# 3. Initialize
+terraform init
+
+# 4. Import existing resources (Terraform 1.5+)
+terraform plan -generate-config-out=imported.tf
+terraform apply
+
+# 5. Make changes to .tf files as needed
+terraform plan
+terraform apply
+```
+
+For detailed information, see [**TERRAFORM_IMPORT_GUIDE.md**](TERRAFORM_IMPORT_GUIDE.md).
+
+---
+
+## �📁 Project Structure
 
 ```
 azure-bicep-generator/
@@ -1114,7 +1219,108 @@ az deployment group create \
 
 ---
 
-## 🤝 Contributing
+## � GPT Model Usage in Azure Modular IaC Generator
+
+**Short Answer:** GPT is **NOT used** for generating Bicep or Terraform code. It's **only used** for two optional features: **AI Gap-Fixer** and **AI Security Deep Analysis**.
+
+---
+
+### 🔍 Where GPT is Used
+
+#### 1. AI Gap-Fixer Service ([gapFixer.ts](api/src/services/gapFixer.ts))
+
+**Model:** GPT-4o (Azure OpenAI)  
+**When:** Only when user enables "AI Gap-Fixer" checkbox  
+**Purpose:** Optimize and clean up **already generated** IaC code
+
+**What it does:**
+- ✅ Removes read-only properties (id, provisioningState, etc.)
+- ✅ Parameterizes hard-coded values (names, locations, SKUs)
+- ✅ Converts secrets to secure parameters with Key Vault references
+- ✅ Fixes invalid resource references and circular dependencies
+- ✅ Updates API versions to current stable versions
+- ✅ Applies best practices (naming conventions, tagging)
+
+**Methods:**
+- `fixBicepCode()` - Optimizes Bicep modules
+- `fixARMTemplate()` - Cleans ARM templates before conversion
+- `fixTerraformCode()` - Optimizes Terraform modules
+
+---
+
+#### 2. AI Security Deep Analysis ([securityAssessment.ts](api/src/services/securityAssessment.ts))
+
+**Model:** GPT-4o (Azure OpenAI)  
+**When:** Only when user enables "Security Assessment" checkbox AND only for main/primary files  
+**Purpose:** Supplement rule-based security scanning with AI-powered analysis
+
+**What it does:**
+- 🔒 Analyzes code against CIS Azure Benchmarks
+- 🔒 Checks OWASP Cloud Security guidelines
+- 🔒 Validates Azure Well-Architected Framework security pillar
+- 🔒 Identifies industry best practice violations
+
+**Note:** This is **supplementary** - the primary security scanning uses **rule-based pattern matching** (no AI).
+
+---
+
+### 🚫 Where GPT is NOT Used
+
+#### Code Generation - 100% Deterministic
+
+**1. Bicep Generation:**
+- Uses **Azure CLI** `az bicep decompile` command
+- Converts ARM templates to Bicep using Microsoft's official tool
+- ❌ No AI involved
+
+**2. Terraform Generation:**
+- Uses **custom ARM-to-Terraform converter** ([terraform.ts](api/src/services/terraform.ts))
+- Deterministic mapping of ARM resource types to Terraform resources
+- Property conversion using predefined type mappings
+- ❌ No AI involved
+
+**3. Modularization:**
+- Uses **regex pattern matching** to split resources by category
+- Deterministic categorization logic
+- ❌ No AI involved
+
+**4. Security Scanning (Primary):**
+- Uses **rule-based pattern matching** (regex)
+- Checks for specific patterns like `publicNetworkAccess = 'Enabled'`
+- 15+ predefined security rules per IaC type
+- ❌ No AI involved
+
+---
+
+### ⚙️ Configuration
+
+Azure OpenAI is configured via environment variables in `api/.env.local`:
+
+```env
+AZURE_OPENAI_ENDPOINT=https://your-openai.openai.azure.com/
+AZURE_OPENAI_DEPLOYMENT=gpt-4o
+AZURE_OPENAI_API_VERSION=2024-08-01-preview
+```
+
+**Authentication:** Uses `AzureCliCredential` - automatically authenticates with your Azure CLI login
+
+---
+
+### 📊 Summary Table
+
+| Feature | Uses AI? | What Happens |
+|---------|----------|--------------|
+| **Bicep Generation** | ❌ No | Azure CLI decompile |
+| **Terraform Generation** | ❌ No | Custom converter with type mapping |
+| **Modularization** | ❌ No | Regex-based resource splitting |
+| **Security Scanning** | ⚠️ Mostly No | Rule-based patterns + optional AI deep scan |
+| **AI Gap-Fixer** | ✅ Yes (Optional) | GPT-4o optimizes generated code |
+
+**Key Point:** The core functionality (generation, conversion, modularization, security) works **without any AI**. GPT is only used for **optional enhancement features** that improve code quality.
+
+---
+
+## �🤝 Contributing
 
 Contributions are welcome! Please:
 1. Fork the repository

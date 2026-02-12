@@ -1,8 +1,8 @@
-# 🎉 PROJECT COMPLETE - Azure Bicep Generator
+# 🎉 PROJECT COMPLETE - Azure Modular IaC Generator
 
 ## ✅ What Has Been Built
 
-A **complete, production-ready** Azure Infrastructure-as-Code reverse-engineering tool with:
+A **complete, production-ready** Azure Infrastructure-as-Code reverse-engineering tool with dual Bicep and Terraform support:
 
 ### Core Application (100% Complete)
 ✅ **Frontend** - React + TypeScript + Vite + Chakra UI + MSAL  
@@ -11,13 +11,14 @@ A **complete, production-ready** Azure Infrastructure-as-Code reverse-engineerin
 ✅ **Resource Discovery** - Azure Resource Graph integration  
 ✅ **ARM Export** - Template export with batch processing  
 ✅ **Bicep Generation** - CLI wrapper with decompilation  
-✅ **Modularization** - 12 resource categories  
+✅ **Terraform Generation** - Custom ARM to Terraform converter  
+✅ **Modularization** - 12 resource categories for both formats  
 ✅ **RBAC Export** - Role assignments at all scopes  
 ✅ **Policy Export** - Policy assignments  
 ✅ **Locks Export** - Resource locks  
 ✅ **Diagnostics Export** - Diagnostic settings  
-✅ **AI Gap-Fixer** - Azure OpenAI GPT-4o integration  
-✅ **Preview UI** - Tabbed code viewer  
+✅ **AI Gap-Fixer** - Azure OpenAI GPT-4o integration for both Bicep and Terraform  
+✅ **Preview UI** - Tabbed code viewer with format-specific highlighting  
 ✅ **ZIP Download** - Complete package with README  
 
 ### Infrastructure & DevOps (100% Complete)

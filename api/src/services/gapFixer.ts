@@ -162,6 +162,69 @@ Return the fixed ARM template as valid JSON.`;
     }
   }
 
+  async fixTerraformCode(terraformContent: string, context?: string): Promise<GapFixerResult> {
+    try {
+      logger.info('Running Azure OpenAI gap-fixer on Terraform code');
+
+      const systemPrompt = `You are a Terraform expert specializing in Azure infrastructure. Your task is to analyze and improve Terraform code by:
+
+1. Removing read-only or computed attributes
+2. Creating reusable variables for hard-coded values
+3. Converting sensitive values to secure variables
+4. Ensuring proper resource dependencies
+5. Using latest stable AzureRM provider features
+6. Adding proper variable descriptions and validation
+7. Following Terraform best practices and naming conventions
+8. Ensuring idiomatic Terraform style
+
+Return your response in this JSON format:
+{
+  "fixedContent": "the improved Terraform code",
+  "changes": ["list of changes made"],
+  "warnings": ["list of warnings or recommendations"]
+}`;
+
+      const userPrompt = `${context ? `Context: ${context}\n\n` : ''}Please analyze and improve this Terraform code:\n\n${terraformContent}`;
+
+      const result = await this.client.getChatCompletions(deployment, [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ], {
+        maxTokens: 4000,
+        temperature: 0.3,
+        responseFormat: { type: 'json_object' }
+      });
+
+      const response = result.choices[0]?.message?.content;
+      
+      if (!response) {
+        throw new Error('No response from Azure OpenAI');
+      }
+
+      const parsed = JSON.parse(response);
+
+      return {
+        fixedContent: parsed.fixedContent || terraformContent,
+        changes: parsed.changes || [],
+        warnings: parsed.warnings || []
+      };
+    } catch (error: any) {
+      logger.error({ 
+        error,
+        errorMessage: error?.message,
+        errorStack: error?.stack
+      }, 'Terraform gap-fixer failed');
+      
+      const errorMessage = error?.message || error?.toString() || 'Unknown error';
+      
+      return {
+        fixedContent: terraformContent,
+        changes: [],
+        warnings: [`Gap-fixer failed: ${errorMessage}. Using original code.`]
+      };
+    }
+  }
+
   async suggestImprovements(bicepContent: string): Promise<string[]> {
     try {
       const systemPrompt = `You are an Azure Bicep expert. Analyze the provided Bicep code and suggest improvements for:

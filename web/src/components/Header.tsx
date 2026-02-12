@@ -60,10 +60,10 @@ export function Header() {
           </Flex>
           <Box>
             <Heading size="md" fontWeight="700" bgGradient="linear(to-r, blue.600, purple.600)" bgClip="text">
-              Azure Bicep Generator
+              Azure Modular IaC Generator
             </Heading>
             <Text fontSize="xs" color="gray.500" fontWeight="500">
-              Enterprise Infrastructure as Code Platform
+              Bicep & Terraform | Enterprise Platform
             </Text>
           </Box>
           <Badge colorScheme="purple" fontSize="xs" px={2} py={0.5} borderRadius="md">

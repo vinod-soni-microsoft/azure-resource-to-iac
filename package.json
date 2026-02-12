@@ -1,8 +1,8 @@
 {
-  "name": "azure-bicep-generator",
+  "name": "azure-modular-iac-generator",
   "version": "1.0.0",
   "private": true,
-  "description": "Production-grade tool to reverse-engineer Azure resources into modular Bicep code",
+  "description": "Production-grade tool to reverse-engineer Azure resources into modular Bicep or Terraform code",
   "workspaces": [
     "web",
     "api"

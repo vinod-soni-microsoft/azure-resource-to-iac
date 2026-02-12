@@ -12,7 +12,10 @@ import {
   Icon,
   Flex,
   useColorModeValue,
-  Divider
+  Divider,
+  Radio,
+  RadioGroup,
+  Stack
 } from '@chakra-ui/react';
 import { FiDownload, FiPlay, FiSettings, FiZap } from 'react-icons/fi';
 import { apiClient } from '../api/client';
@@ -69,7 +72,8 @@ export function ActionBar() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `bicep-${selectedResourceGroup?.name}-${Date.now()}.zip`;
+      const iacType = generationOptions.iacType || 'bicep';
+      link.download = `${iacType}-${selectedResourceGroup?.name}-${Date.now()}.zip`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -101,9 +105,69 @@ export function ActionBar() {
           </Box>
           <Box>
             <Text fontWeight="600" fontSize="lg">Generation Configuration</Text>
-            <Text fontSize="sm" color="gray.500">Customize your Bicep output settings</Text>
+            <Text fontSize="sm" color="gray.500">Customize your IaC output settings</Text>
           </Box>
         </Flex>
+
+        <Divider />
+
+        {/* IaC Type Selection */}
+        <FormControl>
+          <FormLabel fontSize="sm" fontWeight="600" mb={2}>
+            Infrastructure as Code Type
+          </FormLabel>
+          <RadioGroup
+            value={generationOptions.iacType || 'bicep'}
+            onChange={(value) => updateGenerationOptions({ iacType: value as 'bicep' | 'terraform' })}
+          >
+            <Stack direction="row" spacing={4}>
+              <Radio value="bicep" colorScheme="blue">
+                <HStack spacing={2}>
+                  <Text fontSize="sm">Bicep</Text>
+                  <Tooltip label="Azure Bicep - Native Azure IaC language" fontSize="xs">
+                    <Box as="span" color="gray.400" fontSize="xs">ⓘ</Box>
+                  </Tooltip>
+                </HStack>
+              </Radio>
+              <Radio value="terraform" colorScheme="purple">
+                <HStack spacing={2}>
+                  <Text fontSize="sm">Terraform</Text>
+                  <Tooltip label="HashiCorp Terraform - Multi-cloud IaC tool" fontSize="xs">
+                    <Box as="span" color="gray.400" fontSize="xs">ⓘ</Box>
+                  </Tooltip>
+                </HStack>
+              </Radio>
+            </Stack>
+          </RadioGroup>
+        </FormControl>
+
+        <Divider />
+
+        {/* Advanced Options */}
+        <FormControl>
+          <HStack spacing={3}>
+            <Box
+              p={2}
+              bg="red.50"
+              borderRadius="lg"
+              color="red.600"
+            >
+              <Icon as={FiZap} boxSize={4} />
+            </Box>
+            <Box flex={1}>
+              <FormLabel htmlFor="security-assessment" mb={0} fontWeight="600" fontSize="sm">
+                Security Assessment
+              </FormLabel>
+              <Text fontSize="xs" color="gray.500">Scan for vulnerabilities & misconfigurations</Text>
+            </Box>
+            <Switch
+              id="security-assessment"
+              colorScheme="red"
+              isChecked={generationOptions.runSecurityAssessment}
+              onChange={(e) => updateGenerationOptions({ runSecurityAssessment: e.target.checked })}
+            />
+          </HStack>
+        </FormControl>
 
         <Divider />
 

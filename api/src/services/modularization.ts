@@ -25,15 +25,21 @@ export class ModularizationService {
       /resource\s+(\w+)\s+'([^']+)'(?:\s*=\s*\{[\s\S]*?\n\}(?:\n|$))/g
     );
 
+    let matchCount = 0;
     for (const match of resourceMatches) {
+      matchCount++;
       const resourceDeclaration = match[0];
       const resourceType = match[2];
+      
+      logger.info({ resourceType, resourceName: match[1] }, 'Found resource for modularization');
       
       const category = categorizeResource(resourceType);
       const categoryModules = modules.get(category) || [];
       categoryModules.push(resourceDeclaration);
       modules.set(category, categoryModules);
     }
+
+    logger.info({ matchCount, totalLength: bicepContent.length }, 'Resource matching complete');
 
     // Convert arrays to bicep content
     const moduleContents = new Map<ModuleCategory, string>();
@@ -42,6 +48,7 @@ export class ModularizationService {
       if (resources.length > 0) {
         const content = this.generateModuleContent(category, resources);
         moduleContents.set(category, content);
+        logger.info({ category, resourceCount: resources.length }, 'Generated module');
       }
     }
 

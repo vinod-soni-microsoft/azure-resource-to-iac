@@ -20,6 +20,7 @@ interface AppState {
   
   // Generation Options
   generationOptions: {
+    iacType: 'bicep' | 'terraform';
     modularize: boolean;
     includeRbac: boolean;
     includePolicy: boolean;
@@ -27,6 +28,7 @@ interface AppState {
     includeDiagnostics: boolean;
     parameterize: boolean;
     runGapFixer: boolean;
+    runSecurityAssessment: boolean;
   };
   
   // Generation Result
@@ -66,13 +68,15 @@ export const useAppStore = create<AppState>((set) => ({
   resourcesLoading: false,
   
   generationOptions: {
+    iacType: 'bicep',
     modularize: true,
     includeRbac: true,
     includePolicy: true,
     includeLocks: true,
     includeDiagnostics: true,
     parameterize: true,
-    runGapFixer: false
+    runGapFixer: false,
+    runSecurityAssessment: false
   },
   
   generationResult: null,

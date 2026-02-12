@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Backend API for Azure Bicep Generator",
+  "description": "Backend API for Azure Modular IaC Generator",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",

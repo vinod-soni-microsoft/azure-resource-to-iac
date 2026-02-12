@@ -10,6 +10,9 @@ import { LockService } from '../services/locks.js';
 import { DiagnosticsService } from '../services/diagnostics.js';
 import { GapFixerService } from '../services/gapFixer.js';
 import { ModularizationService } from '../services/modularization.js';
+import { TerraformService } from '../services/terraform.js';
+import { TerraformModularizationService } from '../services/terraformModularization.js';
+import { SecurityAssessmentService } from '../services/securityAssessment.js';
 import { createSession } from '../lib/sessions.js';
 import logger from '../lib/logger.js';
 
@@ -35,11 +38,14 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       return;
     }
 
+    const iacType = request.iacType || 'bicep';
+    
     logger.info({ 
       user: req.user.oid, 
       resourceGroup: request.rgName,
+      iacType: iacType,
       options: request 
-    }, 'Starting Bicep generation');
+    }, `Starting ${iacType.toUpperCase()} generation`);
 
     const diagnostics: GenerationDiagnostic[] = [];
     const files: Record<string, string> = {};
@@ -187,17 +193,160 @@ router.post('/', async (req: AuthRequest, res: Response) => {
         }
       }
 
-      // Step 4: Decompile to Bicep
+      // Step 4: Convert to Bicep or Terraform
+      const isGeneratingTerraform = iacType === 'terraform';
+      
       diagnostics.push({
         level: 'info',
-        message: 'Decompiling ARM to Bicep...'
+        message: `${isGeneratingTerraform ? 'Converting ARM to Terraform' : 'Decompiling ARM to Bicep'}...`
       });
 
-      const bicepService = new BicepService();
-      let bicepContent = await bicepService.decompile(armTemplate);
+      let bicepContent = '';
+      let terraformContent = '';
+      
+      if (isGeneratingTerraform) {
+        const terraformService = new TerraformService();
+        terraformContent = await terraformService.convertARMToTerraform(armTemplate);
+      } else {
+        const bicepService = new BicepService();
+        bicepContent = await bicepService.decompile(armTemplate);
+      }
 
       // Step 5: Modularize (if enabled)
-      const modularizationService = new ModularizationService();
+      if (isGeneratingTerraform) {
+        const terraformModularizationService = new TerraformModularizationService();
+        
+        if (request.modularize) {
+          diagnostics.push({
+            level: 'info',
+            message: 'Splitting into modular Terraform files...'
+          });
+
+          logger.info({ contentLength: terraformContent.length }, 'Starting Terraform modularization');
+          const modules = terraformModularizationService.splitIntoModules(terraformContent);
+          logger.info({ moduleCount: modules.size }, 'Terraform modularization complete');
+
+          // Generate module files
+          for (const [category, content] of modules.entries()) {
+            const filename = `modules/${category}.tf`;
+            
+            let finalContent = content;
+            
+            // Apply gap-fixer to each module (if enabled)
+            if (request.runGapFixer) {
+              try {
+                diagnostics.push({
+                  level: 'info',
+                  message: `🤖 AI Gap-Fixer optimizing ${category} module...`
+                });
+                
+                const gapFixer = new GapFixerService();
+                const fixResult = await gapFixer.fixTerraformCode(content, `Module: ${category}`);
+                finalContent = fixResult.fixedContent;
+                
+                // Add improvements to diagnostics
+                if (fixResult.changes.length > 0) {
+                  diagnostics.push({
+                    level: 'info',
+                    message: `✨ ${category} module: Applied ${fixResult.changes.length} improvements`
+                  });
+                  fixResult.changes.forEach(change => {
+                    diagnostics.push({ level: 'info', message: `  ✓ ${change}` });
+                  });
+                }
+                
+                // Add warnings if any
+                fixResult.warnings.forEach(warning => {
+                  diagnostics.push({ level: 'warning', message: `  ⚠ ${warning}` });
+                });
+              } catch (error: any) {
+                diagnostics.push({
+                  level: 'warning',
+                  message: `Gap-fixer for ${category} module failed: ${error.message}`
+                });
+              }
+            }
+
+            files[filename] = finalContent;
+            logger.info({ filename, contentLength: finalContent.length }, 'Added module file');
+          }
+
+          // Generate main.tf that includes all modules
+          files['main.tf'] = terraformModularizationService.generateMainTf(modules);
+          
+          // Generate variables.tf
+          files['variables.tf'] = terraformModularizationService.generateVariablesTf();
+          
+          // Generate outputs.tf
+          files['outputs.tf'] = terraformModularizationService.generateOutputsTf(modules);
+          
+          // Generate terraform.tfvars for dev and prod
+          files['environments/dev.tfvars'] = terraformModularizationService.generateTfvarsFile('dev');
+          files['environments/prod.tfvars'] = terraformModularizationService.generateTfvarsFile('prod');
+          
+          // Generate import files for existing resources
+          diagnostics.push({
+            level: 'info',
+            message: 'Generating Terraform import blocks and commands...'
+          });
+          
+          const imports = terraformService.generateTerraformImports(finalResources);
+          files['imports.tf'] = imports.importBlocks;
+          files['scripts/import.sh'] = imports.importCommands;
+          files['scripts/import.ps1'] = imports.importScript;
+          
+          diagnostics.push({
+            level: 'info',
+            message: '📦 Generated import files: imports.tf, scripts/import.sh, scripts/import.ps1'
+          });
+          
+          // Generate README for Terraform
+          files['README.md'] = terraformModularizationService.generateReadme(
+            request.rgName,
+            finalResources.length
+          );
+
+        } else {
+          // Single file mode for Terraform
+          if (request.runGapFixer) {
+            const gapFixer = new GapFixerService();
+            const fixResult = await gapFixer.fixTerraformCode(terraformContent);
+            terraformContent = fixResult.fixedContent;
+            
+            fixResult.changes.forEach(change => {
+              diagnostics.push({ level: 'info', message: change });
+            });
+          }
+
+          files['main.tf'] = terraformContent;
+          files['variables.tf'] = terraformModularizationService.generateVariablesTf();
+          files['terraform.tfvars'] = terraformModularizationService.generateTfvarsFile();
+          
+          // Generate import files for single file mode
+          diagnostics.push({
+            level: 'info',
+            message: 'Generating Terraform import blocks and commands...'
+          });
+          
+          const imports = terraformService.generateTerraformImports(finalResources);
+          files['imports.tf'] = imports.importBlocks;
+          files['scripts/import.sh'] = imports.importCommands;
+          files['scripts/import.ps1'] = imports.importScript;
+          
+          diagnostics.push({
+            level: 'info',
+            message: '📦 Generated import files: imports.tf, scripts/import.sh, scripts/import.ps1'
+          });
+        }
+
+        diagnostics.push({
+          level: 'info',
+          message: `Terraform generation complete! Created ${Object.keys(files).length} files.`
+        });
+
+      } else {
+        // Existing Bicep generation logic
+        const modularizationService = new ModularizationService();
       
       if (request.modularize) {
         diagnostics.push({
@@ -216,11 +365,35 @@ router.post('/', async (req: AuthRequest, res: Response) => {
           // Apply gap-fixer to each module (if enabled)
           if (request.runGapFixer) {
             try {
+              diagnostics.push({
+                level: 'info',
+                message: `🤖 AI Gap-Fixer optimizing ${category} module...`
+              });
+              
               const gapFixer = new GapFixerService();
               const fixResult = await gapFixer.fixBicepCode(content, `Module: ${category}`);
               finalContent = fixResult.fixedContent;
-            } catch (error) {
-              // Continue with original if gap-fixer fails
+              
+              // Add improvements to diagnostics
+              if (fixResult.changes.length > 0) {
+                diagnostics.push({
+                  level: 'info',
+                  message: `✨ ${category} module: Applied ${fixResult.changes.length} improvements`
+                });
+                fixResult.changes.forEach(change => {
+                  diagnostics.push({ level: 'info', message: `  ✓ ${change}` });
+                });
+              }
+              
+              // Add warnings if any
+              fixResult.warnings.forEach(warning => {
+                diagnostics.push({ level: 'warning', message: `  ⚠ ${warning}` });
+              });
+            } catch (error: any) {
+              diagnostics.push({
+                level: 'warning',
+                message: `Gap-fixer for ${category} module failed: ${error.message}`
+              });
             }
           }
 
@@ -398,8 +571,61 @@ router.post('/', async (req: AuthRequest, res: Response) => {
 
       diagnostics.push({
         level: 'info',
+        message: `Bicep generation complete! Created ${Object.keys(files).length} files.`
+      });
+      } // End of Bicep generation
+
+      diagnostics.push({
+        level: 'info',
         message: `Generation complete! Created ${Object.keys(files).length} files.`
       });
+
+      // Run security assessment if requested
+      let securityFindings = undefined;
+      if (request.runSecurityAssessment) {
+        diagnostics.push({
+          level: 'info',
+          message: '🔒 Running security assessment...'
+        });
+
+        try {
+          const securityService = new SecurityAssessmentService();
+          const assessmentResult = await securityService.assessSecurity(files, iacType);
+          securityFindings = assessmentResult.findings;
+
+          const { summary } = assessmentResult;
+          const totalIssues = summary.critical + summary.high + summary.medium + summary.low;
+
+          if (totalIssues > 0) {
+            diagnostics.push({
+              level: summary.critical > 0 ? 'error' : summary.high > 0 ? 'warning' : 'info',
+              message: `🔍 Security Assessment: Found ${totalIssues} issue(s) - ${summary.critical} critical, ${summary.high} high, ${summary.medium} medium, ${summary.low} low`
+            });
+
+            // Add top 3 critical/high findings to diagnostics
+            const criticalFindings = securityFindings
+              .filter(f => f.severity === 'critical' || f.severity === 'high')
+              .slice(0, 3);
+
+            criticalFindings.forEach(finding => {
+              diagnostics.push({
+                level: finding.severity === 'critical' ? 'error' : 'warning',
+                message: `⚠️ ${finding.file}:${finding.line} - ${finding.issue}`
+              });
+            });
+          } else {
+            diagnostics.push({
+              level: 'info',
+              message: '✅ No security issues detected!'
+            });
+          }
+        } catch (error: any) {
+          diagnostics.push({
+            level: 'warning',
+            message: `Security assessment failed: ${error.message}`
+          });
+        }
+      }
 
       // Create session
       const sessionId = createSession({ files, request });
@@ -407,7 +633,8 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       res.json({
         sessionId,
         files,
-        diagnostics
+        diagnostics,
+        securityFindings
       });
 
     } catch (error: any) {

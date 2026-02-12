@@ -1,0 +1,129 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { ChakraProvider } from '@chakra-ui/react';
+import { MsalProvider } from '@azure/msal-react';
+import { Home } from './pages/Home';
+
+const root = document.getElementById('root')!;
+
+// Global error handler
+window.addEventListener('error', (event) => {
+  console.error('❌ Global error:', event.error);
+  showError(event.error);
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  console.error('❌ Unhandled promise rejection:', event.reason);
+  showError(event.reason);
+});
+
+function showError(error: any) {
+  const errorMsg = error?.message || error?.toString() || 'Unknown error';
+  const errorStack = error?.stack || 'No stack trace available';
+  
+  root.innerHTML = `
+    <div style="padding: 40px; font-family: system-ui; max-width: 700px; margin: 50px auto; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+      <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+        <div style="font-size: 48px;">⚠️</div>
+        <h1 style="color: #e53e3e; margin: 0;">Application Error</h1>
+      </div>
+      
+      <p style="color: #4a5568; font-size: 16px; line-height: 1.6; background: #fff5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #e53e3e;">
+        <strong>Error:</strong> ${errorMsg}
+      </p>
+      
+      <div style="background: #f7fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
+        <h3 style="margin-top: 0; color: #2d3748;">Environment Variables:</h3>
+        <ul style="color: #4a5568; line-height: 1.8; font-family: monospace; font-size: 14px;">
+          <li>VITE_AAD_CLIENT_ID: <strong>${import.meta.env.VITE_AAD_CLIENT_ID ? '✓ ' + import.meta.env.VITE_AAD_CLIENT_ID.substring(0, 8) + '...' : '❌ Missing'}</strong></li>
+          <li>VITE_AAD_TENANT_ID: <strong>${import.meta.env.VITE_AAD_TENANT_ID ? '✓ ' + import.meta.env.VITE_AAD_TENANT_ID.substring(0, 8) + '...' : '❌ Missing'}</strong></li>
+          <li>VITE_API_BASE_URL: <strong>${import.meta.env.VITE_API_BASE_URL || '❌ Not set'}</strong></li>
+        </ul>
+      </div>
+      
+      <details style="margin-top: 20px;">
+        <summary style="cursor: pointer; color: #3182ce; font-weight: 600; padding: 10px; background: #ebf8ff; border-radius: 6px;">
+          🔍 Show Stack Trace
+        </summary>
+        <pre style="background: #2d3748; color: #e2e8f0; padding: 15px; overflow: auto; border-radius: 6px; margin-top: 10px; font-size: 12px;">${errorStack}</pre>
+      </details>
+    </div>
+  `;
+}
+
+console.log('🚀 App starting...');
+console.log('Environment:', {
+  clientId: import.meta.env.VITE_AAD_CLIENT_ID ? '✓' : '✗',
+  tenantId: import.meta.env.VITE_AAD_TENANT_ID ? '✓' : '✗',
+  apiUrl: import.meta.env.VITE_API_BASE_URL
+});
+
+// Show loading state
+root.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100vh; font-family: system-ui;"><div style="text-align: center;"><div style="font-size: 48px;">🔄</div><div style="margin-top: 20px; color: #4a5568;">Initializing...</div></div></div>';
+
+// Try to load and initialize
+(async () => {
+  try {
+    console.log('📦 Loading auth config...');
+    const { msalInstance } = await import('./lib/authConfig');
+    
+    console.log('🔐 Initializing MSAL...');
+    await msalInstance.initialize();
+    
+    console.log('⚛️ Rendering React app...');
+    ReactDOM.createRoot(root).render(
+      <React.StrictMode>
+        <MsalProvider instance={msalInstance}>
+          <ChakraProvider>
+            <Home />
+          </ChakraProvider>
+        </MsalProvider>
+      </React.StrictMode>
+    );
+    console.log('✅ App rendered successfully');
+  } catch (error) {
+    console.error('❌ Fatal error:', error);
+    showError(error);
+  }
+})();
+      <div style="padding: 40px; font-family: system-ui; max-width: 700px; margin: 50px auto; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+          <div style="font-size: 48px;">⚠️</div>
+          <h1 style="color: #e53e3e; margin: 0;">Configuration Error</h1>
+        </div>
+        
+        <p style="color: #4a5568; font-size: 16px; line-height: 1.6;">
+          The application failed to initialize. This is typically caused by missing or invalid Azure AD configuration.
+        </p>
+        
+        <div style="background: #f7fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
+          <h3 style="margin-top: 0; color: #2d3748;">Environment Variables Status:</h3>
+          <ul style="color: #4a5568; line-height: 1.8;">
+            <li>VITE_AAD_CLIENT_ID: <strong>${import.meta.env.VITE_AAD_CLIENT_ID ? '✓ Set' : '❌ Missing'}</strong></li>
+            <li>VITE_AAD_TENANT_ID: <strong>${import.meta.env.VITE_AAD_TENANT_ID ? '✓ Set' : '❌ Missing'}</strong></li>
+            <li>VITE_API_BASE_URL: <strong>${import.meta.env.VITE_API_BASE_URL || '❌ Not set'}</strong></li>
+          </ul>
+        </div>
+        
+        <h3 style="color: #2d3748;">Troubleshooting Steps:</h3>
+        <ol style="color: #4a5568; line-height: 1.8;">
+          <li>Verify <code style="background: #edf2f7; padding: 2px 6px; border-radius: 3px;">.env.local</code> file exists in <code style="background: #edf2f7; padding: 2px 6px; border-radius: 3px;">web/</code> folder</li>
+          <li>Check that all required variables are set in <code style="background: #edf2f7; padding: 2px 6px; border-radius: 3px;">.env.local</code></li>
+          <li>Restart the frontend server (Ctrl+C in the Magenta terminal, then <code style="background: #edf2f7; padding: 2px 6px; border-radius: 3px;">npm run dev</code>)</li>
+          <li>Clear browser cache and reload (Ctrl+Shift+R)</li>
+        </ol>
+        
+        <details style="margin-top: 20px;">
+          <summary style="cursor: pointer; color: #3182ce; font-weight: 600; padding: 10px; background: #ebf8ff; border-radius: 6px;">
+            🔍 Show Technical Error Details
+          </summary>
+          <pre style="background: #2d3748; color: #e2e8f0; padding: 15px; overflow: auto; border-radius: 6px; margin-top: 10px; font-size: 13px;">${error.stack || error.message || error}</pre>
+        </details>
+        
+        <div style="margin-top: 30px; padding: 15px; background: #ebf8ff; border-left: 4px solid #3182ce; border-radius: 4px;">
+          <strong style="color: #2c5282;">💡 Need help?</strong>
+          <p style="color: #2d3748; margin: 5px 0 0 0;">Check the browser console (F12) for additional error messages.</p>
+        </div>
+      </div>
+    `;
+  });

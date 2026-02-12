@@ -1,8 +1,8 @@
-# 🎉 Azure Bicep Generator - Complete Solution
+# 🎉 Azure Modular IaC Generator - Complete Solution
 
 ## ✅ Solution Overview
 
-A production-grade web application that reverse-engineers Azure resources into clean, modular Bicep Infrastructure-as-Code with AI-powered optimization.
+A production-grade web application that reverse-engineers Azure resources into clean, modular Infrastructure-as-Code (Bicep or Terraform) with AI-powered optimization.
 
 ## 📦 What Has Been Built
 

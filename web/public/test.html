@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Test Page</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f7fafc;
+        }
+        .box {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .success { color: #38a169; }
+        .error { color: #e53e3e; }
+        .info { color: #3182ce; }
+        pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>🔍 Frontend Diagnostics</h1>
+        <p class="success">✓ HTML is loading</p>
+        <p class="success">✓ CSS is working</p>
+        <p id="jsTest" class="error">✗ JavaScript not executed</p>
+        
+        <h2>Environment Variables:</h2>
+        <pre id="envVars">Loading...</pre>
+        
+        <h2>Next Steps:</h2>
+        <ol>
+            <li>If you see this page, the server is working</li>
+            <li>Check main app at: <a href="/">http://localhost:5173/</a></li>
+            <li>Press F12 to open DevTools Console for errors</li>
+        </ol>
+    </div>
+    
+    <script type="module">
+        document.getElementById('jsTest').innerHTML = '<span class="success">✓ JavaScript is working</span>';
+        
+        // Check if import.meta.env is available
+        const envVars = {
+            VITE_AAD_CLIENT_ID: import.meta.env.VITE_AAD_CLIENT_ID ? '✓ Set' : '✗ Missing',
+            VITE_AAD_TENANT_ID: import.meta.env.VITE_AAD_TENANT_ID ? '✓ Set' : '✗ Missing',
+            VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL || '✗ Missing',
+            MODE: import.meta.env.MODE,
+            DEV: import.meta.env.DEV
+        };
+        
+        document.getElementById('envVars').textContent = JSON.stringify(envVars, null, 2);
+        
+        console.log('✓ Test page loaded successfully');
+        console.log('Environment:', envVars);
+    </script>
+</body>
+</html>

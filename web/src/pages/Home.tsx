@@ -20,6 +20,8 @@ import { ResourceSelect } from '../components/ResourceSelect';
 import { ActionBar } from '../components/ActionBar';
 import { PreviewTabs } from '../components/PreviewTabs';
 import { DiagnosticsPanel } from '../components/DiagnosticsPanel';
+import { SecurityPanel } from '../components/SecurityPanel';
+import { useAppStore } from '../store/appStore';
 import { loginRequest } from '../lib/authConfig';
 
 function FeatureCard({ icon, title, description }: { icon: any; title: string; description: string }) {
@@ -79,10 +81,10 @@ function UnauthenticatedView() {
               fontWeight="800"
               lineHeight="1.2"
             >
-              Azure Bicep Generator
+              Azure Modular IaC Generator
             </Heading>
             <Text fontSize="xl" color="whiteAlpha.900" fontWeight="500">
-              Reverse-engineer your Azure resources into production-ready, modular Bicep code with enterprise-grade features
+              Reverse-engineer your Azure resources into production-ready Bicep or Terraform code with enterprise-grade features
             </Text>
             <Button
               colorScheme="whiteAlpha"
@@ -105,8 +107,8 @@ function UnauthenticatedView() {
           <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6} w="full" mt={8}>
             <FeatureCard
               icon={FiCode}
-              title="Modular Bicep Generation"
-              description="Auto-generate clean, modular Bicep code from existing Azure resources with intelligent parameterization"
+              title="Dual IaC Format Support"
+              description="Generate clean, modular Bicep or Terraform code from existing Azure resources with intelligent parameterization"
             />
             <FeatureCard
               icon={FiLock}
@@ -121,7 +123,7 @@ function UnauthenticatedView() {
             <FeatureCard
               icon={FiPackage}
               title="Ready-to-Deploy"
-              description="Download complete ZIP packages with all modules, parameters, and deployment scripts included"
+              description="Download complete ZIP packages with all modules, parameters/variables, and deployment scripts"
             />
             <FeatureCard
               icon={FiCheckCircle}
@@ -131,7 +133,7 @@ function UnauthenticatedView() {
             <FeatureCard
               icon={FiZap}
               title="Instant Generation"
-              description="Fast processing with real-time preview of generated Bicep, ARM templates, and parameters"
+              description="Fast processing with real-time preview of generated IaC code, parameters, and more"
             />
           </SimpleGrid>
         </VStack>
@@ -144,6 +146,7 @@ export function Home() {
   const isAuthenticated = useIsAuthenticated();
   const bgColor = useColorModeValue('gray.50', 'gray.900');
   const cardBg = useColorModeValue('white', 'gray.800');
+  const { generationResult } = useAppStore();
 
   if (!isAuthenticated) {
     return (
@@ -164,7 +167,7 @@ export function Home() {
           <Box>
             <Flex align="center" justify="space-between" mb={2}>
               <Heading size="xl" fontWeight="700" bgGradient="linear(to-r, blue.600, purple.600)" bgClip="text">
-                Generate Modular Bicep
+                Generate Modular IaC
               </Heading>
               <Badge colorScheme="green" fontSize="sm" px={3} py={1} borderRadius="full">
                 Production Ready
@@ -207,6 +210,25 @@ export function Home() {
 
           {/* Diagnostics */}
           <DiagnosticsPanel />
+
+          {/* Security Findings */}
+          {generationResult?.securityFindings && generationResult.securityFindings.length > 0 && (
+            <Box>
+              <Flex align="center" mb={4}>
+                <Box
+                  p={2}
+                  bg="red.50"
+                  borderRadius="lg"
+                  color="red.600"
+                  mr={3}
+                >
+                  <Icon as={FiLock} boxSize={5} />
+                </Box>
+                <Heading size="md" fontWeight="600">Security Assessment</Heading>
+              </Flex>
+              <SecurityPanel findings={generationResult.securityFindings} />
+            </Box>
+          )}
 
           {/* Preview Section */}
           <Box>

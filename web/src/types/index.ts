@@ -1,5 +1,10 @@
 // Type definitions for API responses
 
+export enum IaCFormat {
+  Bicep = 'bicep',
+  Terraform = 'terraform'
+}
+
 export interface ResourceGroupSummary {
   id: string;
   name: string;
@@ -25,6 +30,8 @@ export interface GenerationRequest {
   rgName: string;
   resourceIds?: string[];
   includeAllResources?: boolean;
+  format?: IaCFormat;
+  iacType?: 'bicep' | 'terraform'; // Simpler alternative to format
   modularize?: boolean;
   includeRbac?: boolean;
   includePolicy?: boolean;
@@ -41,8 +48,19 @@ export interface GenerationDiagnostic {
   details?: string;
 }
 
+export interface SecurityFinding {
+  file: string;
+  line: number;
+  severity: 'critical' | 'high' | 'medium' | 'low' | 'info';
+  category: string;
+  issue: string;
+  suggestion: string;
+  cweId?: string;
+}
+
 export interface GenerationResponse {
   sessionId: string;
   files: Record<string, string>;
   diagnostics: GenerationDiagnostic[];
+  securityFindings?: SecurityFinding[];
 }

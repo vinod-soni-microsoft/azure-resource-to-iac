@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Get up and running with Azure Bicep Generator in 5 minutes.
+Get up and running with Azure Modular IaC Generator in 5 minutes.
 
 ## Step 1: Azure AD Configuration (5 min)
 
